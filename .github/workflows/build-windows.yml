@@ -1,0 +1,30 @@
+name: Compilar para Windows
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar
+        run: cmake -B build -A x64
+
+      - name: Probar el DSP
+        run: |
+          cmake --build build --config Release --target test_dsp
+          .\build\Release\test_dsp.exe
+
+      - name: Compilar VST3 y Standalone
+        run: cmake --build build --config Release --target CumbreMaximizer_VST3 CumbreMaximizer_Standalone
+
+      - name: Subir el resultado
+        uses: actions/upload-artifact@v4
+        with:
+          name: CumbreMaximizer-Windows
+          path: |
+            build/CumbreMaximizer_artefacts/Release/VST3/
+            build/CumbreMaximizer_artefacts/Release/Standalone/
